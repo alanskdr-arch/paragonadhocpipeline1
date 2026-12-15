@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marka Insight Ad Hoc Pipeline</title>
+<style>body{font-family:system-ui;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#111;color:#fff}#status{margin:10px 0;color:#555}</style>
+</head><body>
+<h1>Marka Insight Ad Hoc Pipeline</h1>
+<div id="status">Loading...</div>
+<div style="overflow:auto"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<script>
+fetch("data.json").then(r=>r.json()).then(d=>{
+  const recs=d.records||[];
+  document.getElementById("status").textContent="Total: "+d.total+" records";
+  if(!recs.length) return;
+  const cols=Object.keys(recs[0]);
+  document.getElementById("head").innerHTML="<tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>";
+  document.getElementById("body").innerHTML=recs.map(r=>"<tr>"+cols.map(c=>{
+    let v=r[c]; if(Array.isArray(v)) v=v.map(x=>typeof x==="object"?(x.text||x.name||JSON.stringify(x)):x).join(", ");
+    else if(v&&typeof v==="object") v=v.text||v.name||JSON.stringify(v);
+    return "<td>"+(v??"")+"</td>";}).join("")+"</tr>").join("");
+}).catch(e=>{document.getElementById("status").textContent="Gagal load data.json: "+e;});
+</script></body></html>
